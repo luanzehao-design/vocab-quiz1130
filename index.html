@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>單字填空練習</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f7fb;
+    }
+
+    .container {
+      width: 95%;
+      max-width: 720px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      padding: 24px 28px 28px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .question-card {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .sentence-label {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    #sentence {
+      font-size: 17px;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    #sentence mark {
+      background: #fffbcc;
+      padding: 0 3px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .option-item {
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 14px;
+    }
+
+    .option-item input {
+      accent-color: #2563eb;
+    }
+
+    .option-item:hover {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 8px;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 18px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    #check-btn {
+      background: #2563eb;
+      color: #fff;
+      flex: 1;
+    }
+
+    #check-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    #next-btn {
+      background: #e2e8f0;
+      color: #1f2933;
+      flex: 1;
+      display: none;
+    }
+
+    #next-btn:hover {
+      background: #cbd5e1;
+    }
+
+    #check-btn:hover:not(:disabled) {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      font-size: 14px;
+      display: none;
+    }
+
+    .feedback h2 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .feedback .correct {
+      color: #16a34a;
+      font-weight: 600;
+    }
+
+    .feedback .incorrect {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .feedback p {
+      margin: 3px 0;
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .footer {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: right;
+    }
+
+    @media (max-width: 500px) {
+      .options {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 18px 14px 20px;
+      }
+    }
+  </style>
+
+  <script>
+    // ---- 題庫 ----
+    const vocabItems = [
+      {
+        word: "tailor",
+        meaning: "v. 量身訂做；調整",
+        sentence: "Good teachers ____ their lessons to match students' different needs.",
+        translation: "好的老師會調整課程來符合學生不同的需求。",
+        explanation: "tailor 當動詞有「量身訂做、調整」的意思，常見用法：tailor A to B（把 A 調整成適合 B）。"
+      },
+      {
+        word: "reckon",
+        meaning: "v. 認為；估計",
+        sentence: "I ____ it will take us about an hour to finish this homework.",
+        translation: "我估計我們大概要一小時才能寫完這份作業。",
+        explanation: "reckon 在口語中很常見，表示「認為、估計」，語氣比 think 略正式。"
+      },
+      {
+        word: "staff",
+        meaning: "n. 職員；全體員工",
+        sentence: "Only the hotel ____ are allowed to enter this room.",
+        translation: "只有飯店職員可以進入這個房間。",
+        explanation: "staff 通常當集合名詞，指「全體員工」，要小心一般不加 s（people on the staff）。"
+      },
+      {
+        word: "maximum",
+        meaning: "n./adj. 最大量；最大的",
+        sentence: "The ____ number of students in this classroom is thirty.",
+        translation: "這間教室最多只能容納三十位學生。",
+        explanation: "maximum 表示「最大值、上限」，常見搭配：maximum number / speed / amount。"
+      },
+      {
+        word: "contemporary",
+        meaning: "adj. 當代的；同時期的",
+        sentence: "This museum shows a lot of ____ art created in the last ten years.",
+        translation: "這間博物館展出許多近十年創作的當代藝術。",
+        explanation: "contemporary 多指「當代的」，也可表示「同一時期的」（be contemporary with...）。"
+      },
+      {
+        word: "survey",
+        meaning: "n./v. 調查；問卷",
+        sentence: "The teacher gave us a short ____ about how we feel before exams.",
+        translation: "老師發了一份簡短的問卷調查我們考前的心情。",
+        explanation: "survey 可以當名詞「調查、問卷」，也可以當動詞「調查」。"
+      },
+      {
+        word: "technician",
+        meaning: "n. 技術人員；技師",
+        sentence: "The computer ____ fixed my laptop in just ten minutes.",
+        translation: "那位電腦技師只花十分鐘就修好我的筆電。",
+        explanation: "technician 指有專業技術的人，如 computer technician, lab technician。"
+      },
+      {
+        word: "clarify",
+        meaning: "v. 釐清；澄清",
+        sentence: "Could you ____ what you mean by 'group project'?",
+        translation: "你可以釐清一下你說的「分組報告」是什麼意思嗎？",
+        explanation: "clarify 指「使……清楚、澄清」，常用：clarify a point / an idea / a question。"
+      },
+      {
+        word: "exhausted",
+        meaning: "adj. 精疲力竭的；累壞的",
+        sentence: "After the three-hour practice, every player felt completely ____.",
+        translation: "經過三小時的練習後，每位選手都累壞了。",
+        explanation: "exhausted 比 tired 強很多，接近「累到不行」的程度。"
+      },
+      {
+        word: "recipient",
+        meaning: "n. 收件人；受領者",
+        sentence: "Make sure you write the correct address of the ____ on the envelope.",
+        translation: "記得在信封上寫對收件人的地址。",
+        explanation: "recipient 指「接收某物的人」，例如 mail recipient, scholarship recipient。"
+      },
+      {
+        word: "opportunity",
+        meaning: "n. 機會",
+        sentence: "Studying abroad is a great ____ to experience a different culture.",
+        translation: "出國念書是體驗不同文化的好機會。",
+        explanation: "常見用法：have an opportunity to V / of V-ing，注意介系詞搭配。"
+      },
+      {
+        word: "purchase",
+        meaning: "v./n. 購買",
+        sentence: "You can ____ the concert tickets online with a credit card.",
+        translation: "你可以在網路上用信用卡購買演唱會門票。",
+        explanation: "purchase 比 buy 更正式，多用在書面或商業用語。"
+      },
+      {
+        word: "additional",
+        meaning: "adj. 額外的；附加的",
+        sentence: "If you have any ____ questions, feel free to ask me after class.",
+        translation: "如果你有任何額外的問題，下課後可以來問我。",
+        explanation: "additional 意思是「額外的」，常見：additional information, additional fee。"
+      },
+      {
+        word: "atmosphere",
+        meaning: "n. 氣氛；氛圍",
+        sentence: "Soft music can create a relaxing ____ while you are studying.",
+        translation: "柔和的音樂能在你讀書時營造放鬆的氣氛。",
+        explanation: "atmosphere 除了「大氣」外，常用來指「場所的氣氛」。"
+      },
+      {
+        word: "furious",
+        meaning: "adj. 盛怒的；暴怒的",
+        sentence: "Dad was ____ when he found out I had lied to him.",
+        translation: "爸爸發現我對他說謊時非常生氣。",
+        explanation: "furious 比 angry 還強烈，有「氣炸」的感覺。"
+      },
+      {
+        word: "appointment",
+        meaning: "n. 預約；約會（正式）",
+        sentence: "I have a dentist ____ at three o'clock this afternoon.",
+        translation: "我今天下午三點有牙醫的預約。",
+        explanation: "appointment 多指看診、面試等正式約定：make an appointment with + 人。"
+      },
+      {
+        word: "itinerary",
+        meaning: "n. 行程表；旅遊行程",
+        sentence: "Our tour guide gave us a detailed ____ for the three-day trip.",
+        translation: "導遊給了我們這三天行程的詳細行程表。",
+        explanation: "itinerary 指「列出每天要去哪裡、做什麼」的行程表。"
+      },
+      {
+        word: "blinking",
+        meaning: "adj. 眨眼的；閃爍的",
+        sentence: "The ____ light on the screen shows that the computer is still working.",
+        translation: "螢幕上閃爍的燈號顯示電腦還在運作。",
+        explanation: "blinking 可形容燈光閃爍或眼睛眨動：blinking cursor（閃爍的游標）。"
+      },
+      {
+        word: "professor",
+        meaning: "n. 教授",
+        sentence: "The ____ asked us to read three articles before next week’s class.",
+        translation: "教授要我們在下週上課前讀完三篇文章。",
+        explanation: "professor 是大學裡的「教授」，比一般的 teacher 更正式、職位更高。"
+      },
+      {
+        word: "boast",
+        meaning: "v. 自誇；誇耀",
+        sentence: "He likes to ____ about how high his test scores are.",
+        translation: "他很喜歡誇耀自己的考試成績有多高。",
+        explanation: "boast about/of... 表示「誇耀……」，語氣通常帶一點負面或自滿。"
+      },
+      {
+        word: "freezing",
+        meaning: "adj. 極冷的；冷到不行的",
+        sentence: "It was ____ outside, so we decided to stay indoors.",
+        translation: "外面冷到爆，所以我們決定待在室內。",
+        explanation: "freezing 比 cold 強很多，接近「冷到快結冰」的感覺，也可說 It's freezing.（超冷）。"
+      },
+      {
+        word: "inflation",
+        meaning: "n. 通貨膨脹",
+        sentence: "Because of ____ , the prices of food are getting higher and higher.",
+        translation: "因為通貨膨脹，食物的價格越來越高。",
+        explanation: "inflation 指「物價普遍上漲」的現象，常與 prices, economy 搭配。"
+      },
+      {
+        word: "fragrance",
+        meaning: "n. 香味；芬芳",
+        sentence: "The ____ of freshly baked bread filled the kitchen.",
+        translation: "剛出爐麵包的香味充滿了整個廚房。",
+        explanation: "fragrance 多指令人愉悅的香味，常用於香水或花香等。"
+      },
+      {
+        word: "cushion",
+        meaning: "n. 靠墊；坐墊",
+        sentence: "She put a soft ____ on the chair to make it more comfortable.",
+        translation: "她在椅子上放了一個柔軟的靠墊讓它更舒服。",
+        explanation: "cushion 指沙發或椅子上的「墊子」，也可用作動詞表示「緩衝」。"
+      },
+      {
+        word: "violence",
+        meaning: "n. 暴力",
+        sentence: "Many parents worry that TV ____ may affect their children.",
+        translation: "許多父母擔心電視上的暴力可能會影響孩子。",
+        explanation: "violence 是不可數名詞，表示各種暴力行為的總稱。"
+      },
+      {
+        word: "nursery",
+        meaning: "n. 托兒所；育兒室；苗圃",
+        sentence: "The child spends his mornings at a ____ while his parents are at work.",
+        translation: "那個孩子早上在托兒所，而爸爸媽媽去上班。",
+        explanation: "nursery 可以指幼兒托育的地方，也可指種植小樹苗的「苗圃」。"
+      },
+      {
+        word: "numerous",
+        meaning: "adj. 許多的；數量龐大的",
+        sentence: "There are ____ reasons why people choose to study abroad.",
+        translation: "人們選擇出國念書的原因有許多。",
+        explanation: "numerous = many，但語氣更正式，常搭配 numerous reasons / examples / problems。"
+      },
+      {
+        word: "achievement",
+        meaning: "n. 成就；成績",
+        sentence: "Winning the competition was a great ____ for the whole team.",
+        translation: "贏得這場比賽是整個隊伍很大的成就。",
+        explanation: "achievement 指「經過努力換來的成就」，與 goal, success 等字相關。"
+      },
+      {
+        word: "allegory",
+        meaning: "n. 寓言；寓意故事",
+        sentence: "The story is an ____ about hope and human nature.",
+        translation: "這個故事是一個關於希望與人性的寓言。",
+        explanation: "allegory 指「用人物、事件象徵其他事物」的故事，比較偏文學用語。"
+      },
+      {
+        word: "consistently",
+        meaning: "adv. 一貫地；持續地",
+        sentence: "She has ____ worked hard and improved her English.",
+        translation: "她一直持續用功，也讓她的英文進步了很多。",
+        explanation: "consistently = all the time, regularly，有「始終如一」的感覺。"
+      }
+    ];
+
+    let currentItem = null;
+    let currentOptions = [];
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    function pickQuestion() {
+      const randomIndex = Math.floor(Math.random() * vocabItems.length);
+      currentItem = vocabItems[randomIndex];
+
+      const otherWords = vocabItems
+        .filter(item => item.word !== currentItem.word)
+        .map(item => item.word);
+
+      shuffleArray(otherWords);
+      const distractors = otherWords.slice(0, 3);
+
+      currentOptions = [...distractors, currentItem.word];
+      shuffleArray(currentOptions);
+    }
+
+    function renderQuestion() {
+      const sentenceEl = document.getElementById("sentence");
+      const optionsEl = document.getElementById("options");
+      const feedbackEl = document.getElementById("feedback");
+      const checkBtn = document.getElementById("check-btn");
+      const nextBtn = document.getElementById("next-btn");
+
+      const safeSentence = currentItem.sentence.replace("____", "<mark>____</mark>");
+      sentenceEl.innerHTML = safeSentence;
+
+      optionsEl.innerHTML = "";
+      currentOptions.forEach((word, index) => {
+        const id = "opt-" + index;
+        const label = document.createElement("label");
+        label.className = "option-item";
+        label.innerHTML = `
+          <input type="radio" name="option" id="${id}" value="${word}">
+          <span>${word}</span>
+        `;
+        optionsEl.appendChild(label);
+      });
+
+      feedbackEl.style.display = "none";
+      feedbackEl.innerHTML = "";
+      checkBtn.disabled = false;
+      nextBtn.style.display = "none";
+    }
+
+    function handleCheck() {
+      const selected = document.querySelector('input[name="option"]:checked');
+      const feedbackEl = document.getElementById("feedback");
+      const checkBtn = document.getElementById("check-btn");
+      const nextBtn = document.getElementById("next-btn");
+
+      if (!selected) {
+        alert("請先選擇一個選項再按「確認作答」。");
+        return;
+      }
+
+      const chosenWord = selected.value;
+      const isCorrect = chosenWord === currentItem.word;
+
+      checkBtn.disabled = true;
+      nextBtn.style.display = "inline-block";
+
+      feedbackEl.style.display = "block";
+      feedbackEl.innerHTML = `
+        <h2>作答結果 <span class="${isCorrect ? "correct" : "incorrect"}">
+          ${isCorrect ? "✔ 正確" : "✗ 答錯了"}
+        </span></h2>
+        <p><strong>你的答案：</strong> ${chosenWord}</p>
+        <p><strong>正確答案：</strong> ${currentItem.word} <span class="badge">${currentItem.meaning}</span></p>
+        <p><strong>句子中文翻譯：</strong> ${currentItem.translation}</p>
+        <p><strong>單字詳解：</strong> ${currentItem.explanation}</p>
+      `;
+    }
+
+    function handleNext() {
+      pickQuestion();
+      renderQuestion();
+    }
+
+    // 等整個 HTML 載入完再綁定事件＆出題
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("check-btn").addEventListener("click", handleCheck);
+      document.getElementById("next-btn").addEventListener("click", handleNext);
+
+      pickQuestion();
+      renderQuestion();
+    });
+  </script>
+</head>
+<body>
+<div class="container">
+  <h1>單字填空練習</h1>
+  <div class="subtitle">
+    選出最適合填入句子空格的單字，作答後會顯示中文翻譯和詳解。
+  </div>
+
+  <div class="question-card">
+    <div class="sentence-label">題目：</div>
+    <div id="sentence"></div>
+
+    <div class="sentence-label">選項：</div>
+    <div id="options" class="options"></div>
+
+    <div class="buttons">
+      <button id="check-btn">確認作答</button>
+      <button id="next-btn">下一題 ▶</button>
+    </div>
+  </div>
+
+  <div id="feedback" class="feedback"></div>
+
+  <div class="footer">
+    教材：家教單字增強計劃｜你可以自由增修題庫
+  </div>
+</div>
+</body>
+</html>
